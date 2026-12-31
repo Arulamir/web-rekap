@@ -59,7 +59,7 @@ Buka http://localhost:3000
    Tambahkan dan verifikasi alamat pengirim di Brevo sebelum mengirim email.
    SMTP login hanya untuk autentikasi; jangan gunakan sebagai alamat pengirim.
 3. Push project ke GitHub, lalu di Vercel pilih **Add New → Project** dan import repo-nya.
-4. Di **Settings → Environment Variables**, isi:
+<!-- 4. Di **Settings → Environment Variables**, isi:
 
    | Nama | Contoh |
    |---|---|
@@ -73,7 +73,7 @@ Buka http://localhost:3000
    | `SMTP_REPLY_TO` | `arul.amir20@gmail.com` (opsional) |
    | `APP_URL` | `https://nama-project.vercel.app` |
    | `ADMIN_EMAIL` | `admin@mekansm.com` |
-   | `ADMIN_PASSWORD` | `Novarion1` |
+   | `ADMIN_PASSWORD` | `Novarion1` | -->
 
 5. Deploy, lalu login sebagai admin.
 
