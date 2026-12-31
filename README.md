@@ -15,7 +15,7 @@ Website pencatatan reimburse perusahaan. Dibuat dengan Next.js, Neon Postgres, S
 - **Qty, harga satuan, dan total**: total dihitung ulang di server. Data lama tetap memakai total aslinya dengan Qty 1. Qty baru mendukung hingga 3 angka desimal; Rupiah dibulatkan ke bilangan bulat.
 - **Tanggal beli di nota (DD/MM/YY)**: OCR mengisi kolom tanggal yang masih kosong, tetap dapat diedit atau diisi manual. Pada satu foto bersama, tanggal berlaku untuk seluruh item; pada foto per item, isi tanggal masing-masing. Tahun dua digit berarti 2000–2099. Kalender divalidasi di server. Tanggal beli disimpan terpisah dari waktu input, tampil di riwayat/admin/PDF; data lama tanpa tanggal diberi keterangan belum dicatat. Filter rentang tanggal admin tetap berdasarkan tanggal input.
 - **Riwayat** milik user sendiri.
-- **Admin** (`admin@mekansm.com` / `Novarion1`):
+- **Admin**:
   - Melihat semua data, dengan filter orang, project, kategori, dan rentang tanggal
   - **Rekap per orang**: jumlah item, subtotal Operasional/Material, dan total tiap user. Tombol *Lihat* menampilkan detail item orang tersebut, dan *Export PDF* mengekspor rekap satu orang saja.
   - Menghapus satu item atau beberapa item sekaligus melalui checkbox pada **Detail Item**. Checkbox header memilih semua item yang sedang ditampilkan; pilihan direset saat filter berubah. Penghapusan memerlukan konfirmasi dan ikut menghapus foto pada item tersebut.
