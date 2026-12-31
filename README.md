@@ -75,7 +75,7 @@ Buka http://localhost:3000
    | `ADMIN_EMAIL` | `admin@mekansm.com` |
    | `ADMIN_PASSWORD` | `Novarion1` | -->
 
-5. Deploy, lalu login sebagai admin.
+4. Deploy, lalu login sebagai admin.
 
 Buat `SESSION_SECRET` dengan:
 
