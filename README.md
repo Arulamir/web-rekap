@@ -1,96 +1,79 @@
 # Rekap Reimburse
 
-Website pencatatan reimburse perusahaan. Dibuat dengan Next.js, Neon Postgres, SMTP Brevo, dan export PDF.
+A web app for recording company expense reimbursements, built with Next.js, Neon Postgres, Brevo SMTP and PDF export.
 
-## Fitur
+## Features
 
-- **Registrasi user** (nama, email, password) dengan **verifikasi email** via SMTP Brevo.
-- **Login**. Nama user otomatis tercatat di setiap rekap.
-- **Input reimburse** bertahap:
-  1. Ketik nama project (ada saran dari project yang pernah diinput)
-  2. Pilih kategori **Operasional** atau **Material**
-  3. Isi item: nama barang dan harga (maks. 10 item). Pilih foto berbeda untuk tiap item, atau **satu foto nota untuk semua item**, lalu unggah nota sekali.
-- Foto dikompres otomatis di browser (maks. 1280 px, JPEG) lalu disimpan di Neon.
-- **Baca nota (OCR)** tanpa API key, dijalankan di browser dengan Tesseract.js bahasa Indonesia/Inggris. Pada mode satu foto bersama, unggah nota, putar jika perlu, lalu klik **Baca item & harga (OCR)**. Edit teks atau calon item, pilih hasil yang sesuai, dan tambahkan ke formulir. Tidak ada penyimpanan otomatis atau penimpaan item manual. Maksimal 10 item per pengajuan tetap berlaku.
-- **Qty, harga satuan, dan total**: total dihitung ulang di server. Data lama tetap memakai total aslinya dengan Qty 1. Qty baru mendukung hingga 3 angka desimal; Rupiah dibulatkan ke bilangan bulat.
-- **Tanggal beli di nota (DD/MM/YY)**: OCR mengisi kolom tanggal yang masih kosong, tetap dapat diedit atau diisi manual. Pada satu foto bersama, tanggal berlaku untuk seluruh item; pada foto per item, isi tanggal masing-masing. Tahun dua digit berarti 2000–2099. Kalender divalidasi di server. Tanggal beli disimpan terpisah dari waktu input, tampil di riwayat/admin/PDF; data lama tanpa tanggal diberi keterangan belum dicatat. Filter rentang tanggal admin tetap berdasarkan tanggal input.
-- **Riwayat** milik user sendiri.
+- **User registration** (name, email, password) with **email verification** through Brevo SMTP.
+- **Login**. The user's name is recorded on every entry automatically.
+- **Step-by-step reimbursement form**:
+  1. Type the project name (with suggestions from earlier projects)
+  2. Choose a category: **Operasional** (operational) or **Material**
+  3. Add items with a name and price (up to 10). Use a separate photo for each item, or **one receipt photo for all items**.
+- Photos are compressed in the browser (up to 1280 px, JPEG) and stored in Neon.
+- **Receipt reading (OCR)** in the browser with Tesseract.js (Indonesian and English), with no API key. Results are editable and are never saved automatically.
+- **Quantity, unit price and total**, with the total recalculated on the server. Quantities support up to 3 decimal places, and rupiah amounts are rounded to whole numbers.
+- **Purchase date (DD/MM/YY)** filled in by OCR when the field is empty, editable, and validated on the server. It is stored separately from the entry date.
+- **History** of the user's own entries.
 - **Admin**:
-  - Melihat semua data, dengan filter orang, project, kategori, dan rentang tanggal
-  - **Rekap per orang**: jumlah item, subtotal Operasional/Material, dan total tiap user. Tombol *Lihat* menampilkan detail item orang tersebut, dan *Export PDF* mengekspor rekap satu orang saja.
-  - Menghapus satu item atau beberapa item sekaligus melalui checkbox pada **Detail Item**. Checkbox header memilih semua item yang sedang ditampilkan; pilihan direset saat filter berubah. Penghapusan memerlukan konfirmasi dan ikut menghapus foto pada item tersebut.
-  - **Export PDF**, hanya untuk admin. Isinya tabel rekap, subtotal Operasional/Material dan TOTAL, lalu lampiran foto nota/bukti pembayaran. Filter yang aktif ikut diterapkan.
-  - Format **FORM REIMBURSEMENT**: No, Uraian, Qty, Harga satuan, Total, Kategori. Nama/project/tanggal tetap dicantumkan pada uraian. Foto nota yang sama untuk beberapa item ditampilkan sekali per pengguna/project, satu foto per halaman, dengan rujukan nomor item.
+  - View all entries, filtered by person, project, category and date range
+  - **Summary per person**: item count, subtotals per category and total, with a PDF export for one person
+  - Delete one or several items after confirmation, including their photos
+  - **PDF export** with a summary table, subtotals, the total and the receipt photos. Active filters apply.
 
-## Struktur
+## Structure
 
 ```
 app/
-  login, register          halaman autentikasi
-  dashboard                input reimburse + riwayat user
-  admin                    rekap semua data + export (khusus admin)
+  login, register          authentication pages
+  dashboard                reimbursement form and user history
+  admin                    all entries and export (admin only)
   api/auth/*               register, verify, resend, login, logout
-  api/reimburse            GET list, POST input; [id] DELETE
-  api/photo/[id]           tampilkan foto (pemilik / admin)
-  api/export               file .pdf (admin)
-lib/                       db (Neon), schema, session (JWT), email (SMTP Brevo)
-middleware.js              proteksi /dashboard & /admin
+  api/reimburse            GET list, POST entry; [id] DELETE
+  api/photo/[id]           show a photo (owner or admin)
+  api/export               PDF file (admin)
+lib/                       db (Neon), schema, session (JWT), email (Brevo SMTP)
+middleware.js              protects /dashboard and /admin
 ```
 
-Tabel database dibuat **otomatis** saat request pertama. Akun admin juga dibuat otomatis.
+The database tables and the admin account are created **automatically** on the first request. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before then.
 
-## Menjalankan di lokal
+## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # lalu isi nilainya
-npm run db:setup             # opsional, inisialisasi tabel + admin
+cp .env.example .env.local   # then fill in the values
+npm run db:setup             # optional: create the tables and the admin account
 npm run dev
 ```
 
-Buka http://localhost:3000
+Open http://localhost:3000
 
-## Deploy ke Vercel
+## Deploy to Vercel
 
-1. **Neon**: buat project di https://console.neon.tech, lalu salin *pooled connection string*.
-   Atau tambahkan integrasi Neon dari Vercel Marketplace, yang akan mengisi `DATABASE_URL` otomatis.
-2. **Brevo**: buka **SMTP & API → SMTP** di https://app.brevo.com.
-   Salin **SMTP login** dan buat **SMTP key** (bukan API key atau password akun).
-   Tambahkan dan verifikasi alamat pengirim di Brevo sebelum mengirim email.
-   SMTP login hanya untuk autentikasi; jangan gunakan sebagai alamat pengirim.
-3. Push project ke GitHub, lalu di Vercel pilih **Add New → Project** dan import repo-nya.
-<!-- 4. Di **Settings → Environment Variables**, isi:
+1. **Neon**: create a project at https://console.neon.tech and copy the *pooled connection string*, or add the Neon integration from the Vercel Marketplace, which sets `DATABASE_URL` for you.
+2. **Brevo**: open **SMTP & API → SMTP** at https://app.brevo.com. Copy the **SMTP login** and create an **SMTP key** (not an API key or your account password). Verify the sender address before sending email.
+3. Push the project to GitHub, then choose **Add New → Project** in Vercel and import the repository.
+4. Under **Settings → Environment Variables**, set the variables listed in [.env.example](.env.example). Never commit real values.
+5. Deploy.
 
-   | Nama | Contoh |
-   |---|---|
-   | `DATABASE_URL` | `postgresql://...-pooler...neon.tech/neondb?sslmode=require` |
-   | `SESSION_SECRET` | string acak 64 karakter |
-   | `SMTP_HOST` | `smtp-relay.brevo.com` |
-   | `SMTP_PORT` | `587` (STARTTLS) |
-   | `SMTP_USER` | SMTP login dari Brevo |
-   | `SMTP_PASSWORD` | SMTP key dari Brevo |
-   | `SMTP_FROM` | `Rekap Reimburse <alamat-pengirim-terverifikasi>` |
-   | `SMTP_REPLY_TO` | `arul.amir20@gmail.com` (opsional) |
-   | `APP_URL` | `https://nama-project.vercel.app` |
-   | `ADMIN_EMAIL` | `admin@mekansm.com` |
-   | `ADMIN_PASSWORD` | `Novarion1` | -->
-
-4. Deploy, lalu login sebagai admin.
-
-Buat `SESSION_SECRET` dengan:
+Generate `SESSION_SECRET` with:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## Catatan
+## Notes
 
-- OCR bukan jaminan ketepatan. Tulisan tangan, tabel bergaris, bayangan, dan foto buram/miring sering tidak terbaca dengan baik. Periksa seluruh draf; baris yang tidak terbaca perlu ditambahkan manual. Nominal yang ambigu tidak ditebak, dan total nota dibandingkan dengan total draf jika terbaca.
-- Setelah unggah foto bersama, buka **Atur area & kejernihan OCR**: geser empat batas untuk menghindari meja atau fokus ke tabel item, luruskan sudut kecil, lalu pilih warna asli, kontras dengan normalisasi pencahayaan lokal, atau hitam-putih adaptif. Pilih susunan otomatis/baris/teks tersebar dan lihat **Pratinjau hasil pemrosesan** sebelum membaca. Tidak ada mode yang selalu terbaik untuk tulisan tangan. Crop dilakukan dari sumber resolusi asli sebelum resize (maks. sisi 3000 piksel, pembesaran maks. 2×), lalu PNG tanpa kompresi JPEG tambahan digunakan untuk OCR. Foto bukti yang disimpan tetap memakai alur kompresi semula; crop dan filter OCR tidak memotong foto bukti. Jika tanggal di luar area baca, isi manual. Nominal dengan pemisah ambigu seperti `140-000` perlu dikoreksi pengguna sebelum disusun menjadi draf.
-- Worker, WASM, dan model OCR disalin dari dependensi ke `public/ocr/` oleh `predev`/`prebuild`. Vercel cukup memakai `npm run build`; tidak ada environment variable OCR tambahan. Foto diproses di perangkat untuk OCR, lalu baru dikirim ke website ketika pengguna menyimpan reimburse.
-- **AI Groq (opsional)**: isi `GROQ_API_KEY` di `.env.local`/environment Vercel dan `GROQ_MODEL=qwen/qwen3.8-27b`, lalu redeploy. Key hanya dibaca server, tidak memakai `NEXT_PUBLIC_`. Pada mode foto bersama, tombol **Baca tulisan tangan (AI Groq)** mengirim area foto berwarna ke Groq melalui endpoint login-only `/api/reimburse/ocr`. Crop/sudut diterapkan; filter hitam-putih hanya untuk OCR browser. Foto permintaan AI maksimal 3 MB, timeout provider 45 detik, durasi function 60 detik. API tidak menyimpan foto atau hasil; hanya penghitung percobaan disimpan di tabel `ocr_usage`. Batas atomik lintas instance: per akun 2/menit dan 20/hari; seluruh website 5/menit dan 100/hari (hari Asia/Jakarta). Percobaan gagal tetap dihitung; kuota Groq bisa lebih kecil. Saat kuota habis/error, gunakan tombol OCR browser atau isi manual; tidak ada penggantian layanan/model otomatis. Field AI yang tidak jelas tetap kosong, baris meragukan/tidak cocok total tidak dipilih otomatis. Periksa semua draf sebelum menyimpan. Vercel Hobby hanya untuk penggunaan pribadi/nonkomersial; pastikan paket hosting sesuai penggunaan Anda. Penjelasan OCR lokal di atas hanya berlaku untuk tombol OCR browser, bukan tombol Groq.
-- Kegagalan koneksi dan HTTP 500/502/503/504 dicoba ulang maksimal 3 percobaan dengan jeda bertahap dan jitter. Seluruh percobaan berbagi batas waktu 45 detik, termasuk jeda; pembatalan menghentikan permintaan dan retry berikutnya. HTTP 429 (kuota), konfigurasi key/model, dan hasil tidak lengkap tidak dicoba ulang otomatis. Batas `ocr_usage` menghitung klik/permintaan website; satu permintaan dapat memakai hingga 3 panggilan kuota Groq. Setelah 503 berulang, UI menjelaskan bahwa Groq sedang sibuk. Retry membantu gangguan sementara, tetapi tidak menjamin layanan Groq selalu tersedia.
-- `ADMIN_PASSWORD` hanya dipakai saat akun admin pertama kali dibuat. Kalau ingin menggantinya nanti, ubah langsung di database.
-- Foto disimpan di Neon, sekitar 150–300 KB per foto. Neon free tier (0,5 GB) cukup untuk kira-kira 2.000 foto. Kalau data sudah besar, pertimbangkan pindah ke Vercel Blob.
-- Batas body request Vercel adalah 4,5 MB. Karena itu satu pengajuan dibatasi maks. 10 item.
-- PDF memuat semua foto sesuai filter. Untuk data yang sangat banyak, gunakan filter project atau tanggal agar file tidak terlalu besar.
+- **OCR accuracy**: handwriting, ruled tables, shadows and blurred or tilted photos are often read poorly. Check every draft. Ambiguous amounts are not guessed.
+- **OCR area and clarity**: for a shared receipt photo, you can crop the area, straighten it and choose original color, contrast or black and white, with a preview. The stored receipt photo is not cropped.
+- **OCR files**: `predev` and `prebuild` copy the worker, WASM and models to `public/ocr/`. No extra environment variables are needed.
+- **Groq AI (optional)**: set `GROQ_API_KEY` and `GROQ_MODEL` to enable handwriting recognition for shared receipt photos. The photo area is sent to Groq through a login-only endpoint, and the key stays on the server.
+  - Limits: 3 MB per photo; 2 requests per minute and 20 per day for each account; 5 per minute and 100 per day for the whole site. Failed attempts count.
+  - Connection errors and HTTP 500, 502, 503 and 504 are retried, up to 3 attempts within 45 seconds. HTTP 429 is not retried.
+  - Unclear fields stay empty. Check every draft before saving.
+- `ADMIN_PASSWORD` is only used when the admin account is first created. To change it later, update it in the database.
+- Photos take about 150–300 KB each, so the Neon free tier (0.5 GB) holds roughly 2,000 photos.
+- Vercel limits request bodies to 4.5 MB, which is why each submission is limited to 10 items.
+- The PDF includes every photo that matches the filters. For large data sets, filter by project or date.
+- Vercel Hobby is for personal, non-commercial use only.
